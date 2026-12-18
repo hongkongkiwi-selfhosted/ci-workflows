@@ -35,7 +35,8 @@ jobs:
 ```
 
 Optional inputs: `context`, `platforms` (default `linux/amd64,linux/arm64`),
-`tag_latest`, `build_args`.
+`tag_latest`, `build_args`, and `object_format` (default `sha256`; pass
+`sha1` for repositories using SHA-1 object ids).
 
 ### `notify-catalog.yml`
 
