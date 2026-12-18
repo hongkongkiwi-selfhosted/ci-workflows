@@ -1,0 +1,39 @@
+name: Notify pkg catalog
+
+on:
+  workflow_call:
+    inputs:
+      catalog_repo:
+        description: GitHub repository that owns the catalog workflow
+        required: false
+        type: string
+        default: hongkongkiwi-selfhosted/opnsense-packages
+      event_type:
+        description: repository_dispatch event_type to send
+        required: false
+        type: string
+        default: pkg-published
+    secrets:
+      PACKAGES_TOKEN:
+        required: false
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Dispatch catalog rebuild
+        env:
+          PACKAGES_TOKEN: ${{ secrets.PACKAGES_TOKEN }}
+          CATALOG_REPO: ${{ inputs.catalog_repo }}
+          EVENT_TYPE: ${{ inputs.event_type }}
+        run: |
+          if [ -z "$PACKAGES_TOKEN" ]; then
+            echo "PACKAGES_TOKEN not set; catalog refreshes on the weekly schedule."
+            exit 0
+          fi
+          payload=$(printf '{"event_type":"%s"}' "$EVENT_TYPE")
+          curl -fsSL -X POST \
+            -H "Authorization: Bearer $PACKAGES_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${CATALOG_REPO}/dispatches" \
+            -d "$payload"
