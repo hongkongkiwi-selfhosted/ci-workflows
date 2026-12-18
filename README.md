@@ -35,9 +35,10 @@ jobs:
 ```
 
 Optional inputs: `context`, `platforms` (default `linux/amd64,linux/arm64`),
-`tag_latest`, `build_args`, `object_format` (default `sha256`; pass
-`sha1` for repositories using SHA-1 object ids), and `public_package` (default
-`true`; best-effort attempt to make the GHCR package public).
+`tag_latest`, `build_args`, and `object_format` (default `sha256`; pass
+`sha1` for repositories using SHA-1 object ids). GHCR package visibility is not
+changed by the workflow; set it to public once in the package settings if the
+image is consumed by a public catalog.
 
 ### `notify-catalog.yml`
 

@@ -37,11 +37,6 @@ on:
         required: false
         type: boolean
         default: true
-      public_package:
-        description: Attempt to set the GHCR package visibility to public (best effort)
-        required: false
-        type: boolean
-        default: true
       build_args:
         description: Newline-separated Docker build args
         required: false
@@ -110,15 +105,3 @@ jobs:
           build-args: ${{ inputs.build_args }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
-
-      - name: Set GHCR package visibility to public
-        if: ${{ inputs.push && inputs.public_package }}
-        continue-on-error: true
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          IMAGE: ${{ inputs.image }}
-        run: |
-          owner="${IMAGE%%/*}"
-          pkg="${IMAGE#*/}"
-          gh api -X PATCH "/orgs/${owner}/packages/container/${pkg}" -F visibility=public --jq '.visibility' \
-            || gh api -X PATCH "/users/${owner}/packages/container/${pkg}" -F visibility=public --jq '.visibility'
